@@ -1,5 +1,27 @@
 # Upgrading
 
+## 1.5.x to 1.6.0
+
+### What changes
+
+The default `gcp_workload_identity_pool_provider_attribute_mapping` gains one entry:
+
+```hcl
+"attribute.environment" = "has(assertion.environment) ? assertion.environment : \"\""
+```
+
+The `has()` guard maps jobs that declare no `environment:` to an empty string, so they keep federating as before.
+
+### What happens on `terraform apply`
+
+If you use the default mapping, Terraform updates `google_iam_workload_identity_pool_provider` **in place** to add the mapping. Nothing is destroyed or recreated, and the attribute condition does not change unless you set `gitlab_environments`.
+
+If you override the mapping, nothing changes. Add the `attribute.environment` entry above to your mapping before you set `gitlab_environments`.
+
+### Using `gitlab_environments`
+
+The environment filter matches the `environment:` name the job declares. On GitLab editions without protected environments, such as GitLab CE, any job that runs on an allowed ref can declare any environment name. Treat the filter as a label inside the ref gate, not as a protection, and always pair it with `gitlab_refs`.
+
 ## 0.9.x to 1.0.0
 
 ### What changes

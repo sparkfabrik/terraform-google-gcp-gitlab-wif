@@ -32,7 +32,7 @@ locals {
     local.has_group_filters ? local.groups_attribute_condition : "",
   ]))
 
-  # Base attribute_condition (source/user filters), before any ref gate.
+  # Base attribute_condition (source/user filters), before any execution-context gate.
   # - No user filter: just the source condition.
   # - User filter + no source: just the user condition (only users allowed).
   # - User filter + source + logic=and: source AND user (restrict who from those sources).
@@ -45,23 +45,27 @@ locals {
     ) : local.users_attribute_condition
   ) : local.source_attribute_condition
 
-  # Optional ref gate: restrict WHICH pipeline ref (and ref type) may authenticate,
-  # AND'd onto the base condition so it binds federation to the intended execution
-  # context regardless of who/where the token comes from. attribute.ref and
-  # attribute.ref_type are mapped from assertion.ref / assertion.ref_type.
-  has_ref_filters          = length(var.gitlab_refs) > 0
-  refs_attribute_condition = "(${join(" || ", [for ref in var.gitlab_refs : "attribute.ref==\"${ref}\""])})"
-  ref_attribute_terms = compact([
+  # Optional execution-context gate: restrict WHICH pipeline ref (and ref type) and
+  # deployment environment may authenticate, AND'd onto the base condition so it
+  # binds federation to the intended execution context regardless of who/where the
+  # token comes from. attribute.ref, attribute.ref_type and attribute.environment are
+  # mapped from assertion.ref / assertion.ref_type / assertion.environment.
+  has_ref_filters                  = length(var.gitlab_refs) > 0
+  refs_attribute_condition         = "(${join(" || ", [for ref in var.gitlab_refs : "attribute.ref==\"${ref}\""])})"
+  has_environment_filters          = length(var.gitlab_environments) > 0
+  environments_attribute_condition = "(${join(" || ", [for env in var.gitlab_environments : "attribute.environment==\"${env}\""])})"
+  gate_attribute_terms = compact([
     local.has_ref_filters ? local.refs_attribute_condition : "",
     var.gitlab_ref_type != null ? "attribute.ref_type==\"${var.gitlab_ref_type}\"" : "",
+    local.has_environment_filters ? local.environments_attribute_condition : "",
   ])
-  ref_attribute_condition = join(" && ", local.ref_attribute_terms)
+  gate_attribute_condition = join(" && ", local.gate_attribute_terms)
 
-  # Final attribute_condition: base AND the ref gate when a ref filter is set. With
-  # no base (instance-wide), the ref gate stands alone.
+  # Final attribute_condition: base AND the gate when a ref, ref type or environment
+  # filter is set. With no base (instance-wide), the gate stands alone.
   attribute_condition = (
-    length(local.ref_attribute_terms) > 0
-    ? (local.base_attribute_condition != "" ? "(${local.base_attribute_condition}) && ${local.ref_attribute_condition}" : local.ref_attribute_condition)
+    length(local.gate_attribute_terms) > 0
+    ? (local.base_attribute_condition != "" ? "(${local.base_attribute_condition}) && ${local.gate_attribute_condition}" : local.gate_attribute_condition)
     : local.base_attribute_condition
   )
 
