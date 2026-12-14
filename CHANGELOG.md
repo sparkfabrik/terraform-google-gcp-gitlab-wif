@@ -8,6 +8,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
+[Compare with previous version](https://github.com/sparkfabrik/terraform-google-gcp-gitlab-wif/compare/1.6.0...1.7.0)
+
 ### Added
 
 - Add a `gitlab_gcp_wif_variables_environment_scope` variable (default `"*"`) that sets the GitLab environment scope of the standard `GCP_WIF_*` project and group variables.
