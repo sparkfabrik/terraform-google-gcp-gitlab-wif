@@ -18,6 +18,8 @@ If you use the default mapping, Terraform updates `google_iam_workload_identity_
 
 If you override the mapping, nothing changes. Add the `attribute.environment` entry above to your mapping before you set `gitlab_environments`.
 
+Passing `null` for `gcp_workload_identity_pool_provider_attribute_mapping` now uses the module default, so a caller that copied the default into its own variable can pass `null` instead and pick up new default entries.
+
 ### Using `gitlab_environments`
 
 The environment filter matches the `environment:` name the job declares. On GitLab editions without protected environments, such as GitLab CE, any job that runs on an allowed ref can declare any environment name. Treat the filter as a label inside the ref gate, not as a protection, and always pair it with `gitlab_refs`.

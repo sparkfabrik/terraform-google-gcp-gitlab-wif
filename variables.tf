@@ -39,8 +39,9 @@ variable "use_legacy_pool_provider_id_format" {
 }
 
 variable "gcp_workload_identity_pool_provider_attribute_mapping" {
-  description = "A map of attribute mappings for the GCP Workload Identity Federation provider. This allows you to customize how attributes are mapped from GitLab to GCP."
+  description = "A map of attribute mappings for the GCP Workload Identity Federation provider. This allows you to customize how attributes are mapped from GitLab to GCP. Passing `null` uses the default mapping. An override replaces the whole map, so keep the attribute behind each filter you use: `attribute.project_id` for gitlab_project_ids, `attribute.ref` for gitlab_refs, `attribute.ref_type` for gitlab_ref_type, `attribute.environment` for gitlab_environments, and `attribute.user_id` for gitlab_user_ids and gitlab_user_logins."
   type        = map(string)
+  nullable    = false
   default = {
     "google.subject"                 = "assertion.user_email+\"::\"+assertion.project_id+\"::\"+assertion.job_id"
     "attribute.aud"                  = "assertion.aud"
