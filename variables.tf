@@ -39,8 +39,9 @@ variable "use_legacy_pool_provider_id_format" {
 }
 
 variable "gcp_workload_identity_pool_provider_attribute_mapping" {
-  description = "A map of attribute mappings for the GCP Workload Identity Federation provider. This allows you to customize how attributes are mapped from GitLab to GCP."
+  description = "A map of attribute mappings for the GCP Workload Identity Federation provider. This allows you to customize how attributes are mapped from GitLab to GCP. Passing `null` uses the default mapping. An override replaces the whole map, so keep the attribute behind each filter you use: `attribute.project_id` for gitlab_project_ids, `attribute.ref` for gitlab_refs, `attribute.ref_type` for gitlab_ref_type, `attribute.environment` for gitlab_environments, and `attribute.user_id` for gitlab_user_ids and gitlab_user_logins."
   type        = map(string)
+  nullable    = false
   default = {
     "google.subject"                 = "assertion.user_email+\"::\"+assertion.project_id+\"::\"+assertion.job_id"
     "attribute.aud"                  = "assertion.aud"
@@ -51,6 +52,7 @@ variable "gcp_workload_identity_pool_provider_attribute_mapping" {
     "attribute.user_login"           = "assertion.user_login"
     "attribute.ref"                  = "assertion.ref"
     "attribute.ref_type"             = "assertion.ref_type"
+    "attribute.environment"          = "has(assertion.environment) ? assertion.environment : \"\""
     "attribute.custom_assertion_sub" = "assertion.sub"
   }
 
@@ -130,6 +132,17 @@ variable "gitlab_refs" {
   validation {
     condition     = length(var.gitlab_refs) == 0 || alltrue([for r in var.gitlab_refs : length(r) > 0 && r == trimspace(r)])
     error_message = "gitlab_refs must be a list of non-empty ref names with no leading or trailing whitespace, or an empty list."
+  }
+}
+
+variable "gitlab_environments" {
+  description = "The GitLab deployment environments (the `environment:` name of the job) allowed to authenticate via WIF. When set, the attribute condition gains an `attribute.environment==\"<env>\"` term (OR'd across the list) that is AND'd onto the rest of the condition, alongside gitlab_refs and gitlab_ref_type, so a token is accepted only when the job declares one of these environments. GitLab adds the `environment` claim to the ID token only for jobs that declare `environment:`; jobs without one map to an empty string and are refused while this filter is set. On GitLab editions without protected environments (for example GitLab CE), any job that can run on an allowed ref can declare any environment name, so this filter is a label inside the ref gate, not a protection: pair it with gitlab_refs. Empty (the default) adds no environment term and leaves the condition unchanged. `attribute.environment` is mapped from `assertion.environment` by the default attribute mapping; if you override gcp_workload_identity_pool_provider_attribute_mapping, keep that mapping."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(var.gitlab_environments) == 0 || alltrue([for e in var.gitlab_environments : length(e) > 0 && e == trimspace(e)])
+    error_message = "gitlab_environments must be a list of non-empty environment names with no leading or trailing whitespace, or an empty list."
   }
 }
 
