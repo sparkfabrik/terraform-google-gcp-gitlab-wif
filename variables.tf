@@ -193,6 +193,18 @@ variable "gitlab_gcp_wif_service_account_email_variable_name" {
   default     = "GCP_WIF_SERVICE_ACCOUNT_EMAIL"
 }
 
+variable "gitlab_gcp_wif_variables_environment_scope" {
+  description = "The GitLab environment scope of the standard WIF variables (project ID, pool, provider and service account email) created when gitlab_gcp_wif_variables_enabled is true. It applies to both project and group variables. `*` (the default) makes them available to every job. Set an environment name or a wildcard pattern (for example `production` or `review/*`) to expose them only to jobs whose `environment:` matches. When the same variable name exists at several scopes on the same level (project or group), GitLab gives a job the value of the most specific matching scope, so a scoped set can override a `*` set for one environment. Project variables always take precedence over group variables, whatever their scope. Project variables support environment scopes on every GitLab tier; a scope other than `*` on group variables needs GitLab Premium or Ultimate. Variables in gitlab_variables_additional keep their own per-entry `environment_scope`."
+  type        = string
+  default     = "*"
+  nullable    = false
+
+  validation {
+    condition     = length(var.gitlab_gcp_wif_variables_environment_scope) <= 255 && can(regex("^[a-zA-Z0-9_/$${}. *-]+$", var.gitlab_gcp_wif_variables_environment_scope))
+    error_message = "gitlab_gcp_wif_variables_environment_scope must be `*` or a GitLab environment scope of 1 to 255 characters from letters, digits, spaces and `_ / $ { } . - *`."
+  }
+}
+
 variable "gitlab_variables_description" {
   description = "The description for the GitLab variables created by this module. You can use `{{MANAGER_NAME}}` to include the name of the 'manager' defined in `gitlab_variables_description_manager_name`."
   type        = string

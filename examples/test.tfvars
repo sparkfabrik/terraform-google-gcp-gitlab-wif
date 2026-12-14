@@ -9,6 +9,7 @@ secret_names = [
   "my-secret-1",
   "my-secret-2",
 ]
-gitlab_refs         = ["main"]
-gitlab_ref_type     = "branch"
-gitlab_environments = ["production"]
+gitlab_refs                                = ["main"]
+gitlab_ref_type                            = "branch"
+gitlab_environments                        = ["production"]
+gitlab_gcp_wif_variables_environment_scope = "production"

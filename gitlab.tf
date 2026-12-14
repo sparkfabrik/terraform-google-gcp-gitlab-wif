@@ -19,45 +19,49 @@ data "gitlab_user" "this" {
 resource "gitlab_group_variable" "gcp_wif_project_id" {
   for_each = local.gitlab_group_variables_enabled ? toset([for id in var.gitlab_group_ids : tostring(id)]) : []
 
-  group       = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_project_id_variable_name
-  value       = data.google_project.project.number
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  group             = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_project_id_variable_name
+  value             = data.google_project.project.number
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_group_variable" "gcp_wif_pool" {
   for_each = local.gitlab_group_variables_enabled ? toset([for id in var.gitlab_group_ids : tostring(id)]) : []
 
-  group       = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_pool_variable_name
-  value       = google_iam_workload_identity_pool.this.workload_identity_pool_id
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  group             = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_pool_variable_name
+  value             = google_iam_workload_identity_pool.this.workload_identity_pool_id
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_group_variable" "gcp_wif_provider" {
   for_each = local.gitlab_group_variables_enabled ? toset([for id in var.gitlab_group_ids : tostring(id)]) : []
 
-  group       = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_provider_variable_name
-  value       = google_iam_workload_identity_pool_provider.this.workload_identity_pool_provider_id
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  group             = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_provider_variable_name
+  value             = google_iam_workload_identity_pool_provider.this.workload_identity_pool_provider_id
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_group_variable" "gcp_wif_service_account_email" {
   for_each = local.gitlab_group_variables_enabled ? toset([for id in var.gitlab_group_ids : tostring(id)]) : []
 
-  group       = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_service_account_email_variable_name
-  value       = local.sa_email
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  group             = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_service_account_email_variable_name
+  value             = local.sa_email
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_group_variable" "gitlab_variables_additional" {
@@ -79,45 +83,49 @@ resource "gitlab_group_variable" "gitlab_variables_additional" {
 resource "gitlab_project_variable" "gcp_wif_project_id" {
   for_each = local.gitlab_project_variables_enabled ? toset([for id in var.gitlab_project_ids : tostring(id)]) : []
 
-  project     = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_project_id_variable_name
-  value       = data.google_project.project.number
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  project           = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_project_id_variable_name
+  value             = data.google_project.project.number
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_project_variable" "gcp_wif_pool" {
   for_each = local.gitlab_project_variables_enabled ? toset([for id in var.gitlab_project_ids : tostring(id)]) : []
 
-  project     = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_pool_variable_name
-  value       = google_iam_workload_identity_pool.this.workload_identity_pool_id
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  project           = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_pool_variable_name
+  value             = google_iam_workload_identity_pool.this.workload_identity_pool_id
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_project_variable" "gcp_wif_provider" {
   for_each = local.gitlab_project_variables_enabled ? toset([for id in var.gitlab_project_ids : tostring(id)]) : []
 
-  project     = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_provider_variable_name
-  value       = google_iam_workload_identity_pool_provider.this.workload_identity_pool_provider_id
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  project           = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_provider_variable_name
+  value             = google_iam_workload_identity_pool_provider.this.workload_identity_pool_provider_id
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_project_variable" "gcp_wif_service_account_email" {
   for_each = local.gitlab_project_variables_enabled ? toset([for id in var.gitlab_project_ids : tostring(id)]) : []
 
-  project     = tonumber(each.value)
-  key         = var.gitlab_gcp_wif_service_account_email_variable_name
-  value       = local.sa_email
-  description = local.gitlab_variables_description
-  protected   = false
-  masked      = false
+  project           = tonumber(each.value)
+  key               = var.gitlab_gcp_wif_service_account_email_variable_name
+  value             = local.sa_email
+  description       = local.gitlab_variables_description
+  protected         = false
+  masked            = false
+  environment_scope = var.gitlab_gcp_wif_variables_environment_scope
 }
 
 resource "gitlab_project_variable" "gitlab_variables_additional" {
