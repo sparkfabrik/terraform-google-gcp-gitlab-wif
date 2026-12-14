@@ -8,6 +8,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-14
+
+[Compare with previous version](https://github.com/sparkfabrik/terraform-google-gcp-gitlab-wif/compare/1.5.0...1.6.0)
+
 ### Added
 
 - Add a `gitlab_environments` variable that limits WIF authentication to jobs declaring one of the listed GitLab deployment environments, AND'd onto the condition like `gitlab_refs`.
